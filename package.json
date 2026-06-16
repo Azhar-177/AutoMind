@@ -1,0 +1,24 @@
+{
+  "name": "automind-desktop",
+  "version": "1.0.0",
+  "description": "AutoMind AI — Multi-Agent Problem Solver Desktop Application",
+  "main": "electron/main.js",
+  "author": "AutoMind Team",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron .",
+    "build:frontend": "cd frontend && npm run build",
+    "build:electron": "electron-builder --win --x64",
+    "build:all": "npm run build:frontend && npm run build:electron",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "electron-is-dev": "^2.0.0"
+  },
+  "devDependencies": {
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12",
+    "png-to-ico": "^3.0.1"
+  }
+}

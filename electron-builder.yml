@@ -1,0 +1,61 @@
+# ──────────────────────────────────────────────────────────────────
+#  Electron Builder Configuration for AutoMind AI
+# ──────────────────────────────────────────────────────────────────
+
+appId: com.automind.desktop
+productName: AutoMind AI
+copyright: Copyright © 2026 AutoMind
+
+directories:
+  output: dist_electron
+  buildResources: build
+
+# ─── Files to include in the asar archive ─────────────────────────
+files:
+  - electron/**/*
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,LICENSE,license,LICENCE}"
+  - "!**/*.{ts,map,md}"
+  - "!electron/icon.png"
+
+# ─── Extra resources (NOT inside asar) ────────────────────────────
+extraResources:
+  # React production build
+  - from: frontend/dist
+    to: frontend
+    filter:
+      - "**/*"
+
+  # PyInstaller backend bundle
+  - from: backend/dist/automind_backend
+    to: backend
+    filter:
+      - "**/*"
+
+# ─── Windows NSIS Installer ──────────────────────────────────────
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: electron/icon.ico
+  artifactName: "AutoMind-Setup-${version}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: electron/icon.ico
+  uninstallerIcon: electron/icon.ico
+  installerHeaderIcon: electron/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: AutoMind AI
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  installerSidebar: null
+  license: null
+
+# ─── asar configuration ──────────────────────────────────────────
+asar: true
+asarUnpack:
+  - "**/*.node"

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoMind AI — Initialization</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-app-region: drag;
+      user-select: none;
+    }
+
+    .splash-container {
+      width: 460px;
+      padding: 40px 36px;
+      background: radial-gradient(circle at 50% 15%, #0e0d22 0%, #06060c 100%);
+      border-radius: 28px;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      box-shadow:
+        0 0 50px rgba(139, 92, 246, 0.12),
+        0 30px 60px rgba(0, 0, 0, 0.8),
+        inset 0 1px 1px rgba(255, 255, 255, 0.05);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Cosmic atmospheric background */
+    .splash-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: 
+        radial-gradient(circle at 50% -10%, rgba(99, 102, 241, 0.3) 0%, transparent 60%),
+        linear-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+      background-size: 100% 100%, 20px 20px, 20px 20px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glow-orb {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.18) 0%, transparent 70%);
+      filter: blur(25px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-container {
+      margin-bottom: 24px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .logo-glow {
+      position: absolute;
+      inset: -12px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, transparent 70%);
+      filter: blur(10px);
+      border-radius: 50%;
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    .logo-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 
+        0 12px 24px rgba(99, 102, 241, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+      animation: logoFloat 4s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; transform: scale(0.95); }
+      50% { opacity: 0.9; transform: scale(1.05); }
+    }
+
+    .logo-icon svg {
+      width: 38px;
+      height: 38px;
+      fill: none;
+      stroke: white;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .app-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .app-name span {
+      background: linear-gradient(135deg, #a5b4fc, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .app-subtitle {
+      font-family: 'Outfit', sans-serif;
+      font-size: 10px;
+      color: rgba(165, 180, 252, 0.5);
+      margin-top: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+
+    /* Progress bar styling */
+    .progress-bar-container {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      margin: 28px 0;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+      transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Status Items */
+    .status-list {
+      max-width: 340px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.2);
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid rgba(255, 255, 255, 0.01);
+      opacity: 0.4;
+    }
+
+    .status-item.active {
+      color: #c084fc;
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      opacity: 1;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.04);
+      transform: scale(1.02);
+    }
+
+    .status-item.completed {
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      opacity: 0.9;
+    }
+
+    .dot-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      position: relative;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .status-item.active .dot-indicator {
+      background: #c084fc;
+      box-shadow: 0 0 8px #c084fc;
+      animation: pulseDot 1.4s infinite;
+    }
+
+    .status-item.completed .dot-indicator {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.4); opacity: 1; }
+    }
+
+    .text {
+      letter-spacing: 0.2px;
+    }
+
+    #warningText {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #fbbf24;
+      min-height: 16px;
+      text-align: center;
+      font-weight: 500;
+      padding: 0 12px;
+      line-height: 1.5;
+    }
+
+    .version {
+      position: absolute;
+      bottom: 12px;
+      right: 18px;
+      font-size: 9px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      color: rgba(255, 255, 255, 0.15);
+      letter-spacing: 1.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-container">
+    <div class="glow-orb"></div>
+    <div class="content-wrapper">
+      <div class="logo-container">
+        <div class="logo-glow"></div>
+        <div class="logo-icon">
+          <!-- Brain / Circuit Icon -->
+          <svg viewBox="0 0 24 24">
+            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-3.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2Z"/>
+            <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-3.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2Z"/>
+            <path d="M12 5h1M12 9h2M12 13h2M12 17h1M12 21h1M11 5h1M10 9h2M10 13h2M11 17h1M11 21h1"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="app-name">Auto<span>Mind</span> AI</div>
+      <div class="app-subtitle">Multi-Agent Problem Solver</div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+
+      <div class="status-list">
+        <div id="stage-1" class="status-item pending">
+          <div class="dot-indicator"></div>
+          <span class="text">Initializing Backend Services...</span>
+        </div>
+        <div id="stage-2" class="status-item pending">
+          <div class="dot-indicator"></div>
+          <span class="text">Connecting AI Engine (Ollama)...</span>
+        </div>
+        <div id="stage-3" class="status-item pending">
+          <div class="dot-indicator"></div>
+          <span class="text">Verifying Neural Models...</span>
+        </div>
+        <div id="stage-4" class="status-item pending">
+          <div class="dot-indicator"></div>
+          <span class="text">Initializing AI Swarm Core...</span>
+        </div>
+        <div id="stage-5" class="status-item pending">
+          <div class="dot-indicator"></div>
+          <span class="text">Establishing Workspace...</span>
+        </div>
+      </div>
+      
+      <div id="warningText"></div>
+    </div>
+
+    <div class="version">v1.0.0</div>
+  </div>
+
+  <script>
+    const setStageState = (id, state) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `status-item ${state}`;
+    };
+
+    const updateUI = (data) => {
+      let progress = 0;
+      let activeStage = 1;
+
+      if (data.stage === 'starting-backend') {
+        activeStage = 1;
+        progress = data.progress ? Math.min(data.progress * 0.3, 30) : 15;
+      } else if (data.stage === 'connecting-ollama') {
+        activeStage = 2;
+        progress = 45;
+      } else if (data.stage === 'verifying-models') {
+        activeStage = 3;
+        progress = 65;
+      } else if (data.stage === 'initializing-agents') {
+        activeStage = 4;
+        progress = 85;
+      } else if (data.stage === 'ready' || data.isReady) {
+        activeStage = 5;
+        progress = 100;
+      }
+
+      // Update progress bar
+      document.getElementById('progressBar').style.width = `${progress}%`;
+
+      // Update stages states
+      for (let i = 1; i <= 5; i++) {
+        const id = `stage-${i}`;
+        if (i < activeStage) {
+          setStageState(id, 'completed');
+        } else if (i === activeStage) {
+          setStageState(id, 'active');
+        } else {
+          setStageState(id, 'pending');
+        }
+      }
+
+      if (data.warning) {
+        document.getElementById('warningText').textContent = data.warning;
+      } else {
+        document.getElementById('warningText').textContent = '';
+      }
+    };
+
+    if (window.electronAPI) {
+      window.electronAPI.onBootProgress((data) => {
+        updateUI(data);
+      });
+    }
+
+    // Default initial mock progress state trigger in case of delay
+    updateUI({ stage: 'starting-backend', progress: 10 });
+  </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoMind AI — Startup Diagnostics</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0a0a14;
+      --bg-secondary: #12121f;
+      --bg-card: #16162a;
+      --border: rgba(99, 102, 241, 0.15);
+      --border-active: rgba(99, 102, 241, 0.4);
+      --text-primary: #f0f0f8;
+      --text-secondary: rgba(240, 240, 248, 0.6);
+      --text-dim: rgba(240, 240, 248, 0.35);
+      --accent: #6366f1;
+      --violet: #a855f7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.12);
+      --amber: #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .titlebar {
+      -webkit-app-region: drag;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 32px;
+      overflow-y: auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--red-dim);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--red);
+    }
+
+    .header-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-text p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+      margin-bottom: 20px;
+    }
+
+    /* ── Diagnostics Checklist ── */
+    .checklist-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .checklist-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .check-label {
+      font-weight: 500;
+    }
+
+    .check-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .status-pass { color: var(--green); }
+    .status-fail { color: var(--red); }
+    .status-testing { color: var(--amber); }
+
+    /* ── Logs Card ── */
+    .logs-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .logs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      background: rgba(0, 0, 0, 0.2);
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab {
+      padding: 12px 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      color: var(--accent-light);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text-secondary);
+    }
+
+    .log-viewer {
+      flex: 1;
+      background: #06060c;
+      padding: 16px;
+      overflow-y: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(240, 240, 248, 0.85);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .error-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 400px;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    button.btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    }
+
+    button.btn-primary:hover {
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+      transform: translateY(-1px);
+    }
+
+    button.btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    button.btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+  </style>
+</head>
+<body>
+  <div class="titlebar">AutoMind AI Startup Diagnostics</div>
+
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Startup Check Failed</h1>
+        <p>The AI Engine backend failed to initialize properly. Diagnostics are running.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="checklist-card">
+        <div class="checklist-title">Self-Test Checklist</div>
+        
+        <div class="check-item">
+          <div class="check-label">Data Folders</div>
+          <div class="check-status" id="check-folders">
+            <span class="status-testing">Testing...</span>
+          </div>
+        </div>
+
+        <div class="check-item">
+          <div class="check-label">Port 8000 Free</div>
+          <div class="check-status" id="check-port">
+            <span class="status-testing">Testing...</span>
+          </div>
+        </div>
+
+        <div class="check-item">
+          <div class="check-label">Backend Executable</div>
+          <div class="check-status" id="check-binary">
+            <span class="status-testing">Testing...</span>
+          </div>
+        </div>
+
+        <div class="check-item">
+          <div class="check-label">Process Run Status</div>
+          <div class="check-status" id="check-run">
+            <span class="status-testing">Testing...</span>
+          </div>
+        </div>
+
+        <div class="check-item">
+          <div class="check-label">Ollama Service</div>
+          <div class="check-status" id="check-ollama">
+            <span class="status-testing">Testing...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="logs-card">
+        <div class="logs-header">
+          <div class="tabs">
+            <button class="tab active" id="tab-electron" onclick="switchTab('electron')">Electron Log</button>
+            <button class="tab" id="tab-backend" onclick="switchTab('backend')">Backend Log</button>
+          </div>
+          <div style="font-size:11px; color:var(--text-dim); font-weight:500;">LAST 100 LINES</div>
+        </div>
+        <div class="log-viewer" id="log-content">Loading logs...</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="error-hint" id="error-hint">
+        Common Fix: Ensure port 8000 is not occupied by another instance of AutoMind or python. Try restarting your computer.
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="openLogsFolder()">Open Logs Folder</button>
+        <button class="btn btn-secondary" onclick="exitApp()">Exit</button>
+        <button class="btn btn-primary" onclick="retryStartup()">Retry Startup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeTab = 'electron';
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.getElementById('tab-electron').classList.toggle('active', tabName === 'electron');
+      document.getElementById('tab-backend').classList.toggle('active', tabName === 'backend');
+      refreshLogs();
+    }
+
+    async function refreshLogs() {
+      if (!window.electronAPI) return;
+      try {
+        const logs = await window.electronAPI.readStartupLogs(activeTab);
+        const viewer = document.getElementById('log-content');
+        viewer.textContent = logs || `[No logs found for ${activeTab}]`;
+        viewer.scrollTop = viewer.scrollHeight;
+      } catch (err) {
+        document.getElementById('log-content').textContent = `Error reading logs: ${err.message}`;
+      }
+    }
+
+    async function runDiagnostics() {
+      if (!window.electronAPI) return;
+      try {
+        const diag = await window.electronAPI.getDiagnostics();
+        
+        updateCheck('check-folders', diag.folders);
+        updateCheck('check-port', diag.portFree);
+        updateCheck('check-binary', diag.binaryExists);
+        updateCheck('check-run', diag.processRun);
+        updateCheck('check-ollama', diag.ollamaService);
+
+        if (diag.hint) {
+          document.getElementById('error-hint').textContent = diag.hint;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function updateCheck(elementId, statusObj) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (statusObj.passed) {
+        el.innerHTML = '<span class="status-pass">✓ PASS</span>';
+      } else {
+        el.innerHTML = `<span class="status-fail">✗ FAIL (${statusObj.reason || 'Error'})</span>`;
+      }
+    }
+
+    function openLogsFolder() {
+      if (window.electronAPI) window.electronAPI.openLogsFolder();
+    }
+
+    function exitApp() {
+      if (window.electronAPI) window.electronAPI.exitApp();
+    }
+
+    function retryStartup() {
+      if (window.electronAPI) window.electronAPI.retryStartup();
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshLogs();
+      runDiagnostics();
+      // Auto-refresh logs every 2 seconds
+      setInterval(refreshLogs, 2000);
+    });
+  </script>
+</body>
+</html>

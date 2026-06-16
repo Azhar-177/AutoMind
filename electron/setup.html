@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoMind AI — First Launch Setup</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0a0a14;
+      --bg-secondary: #12121f;
+      --bg-card: #16162a;
+      --bg-card-hover: #1c1c35;
+      --border: rgba(99, 102, 241, 0.12);
+      --border-active: rgba(99, 102, 241, 0.4);
+      --text-primary: #f0f0f8;
+      --text-secondary: rgba(240, 240, 248, 0.6);
+      --text-dim: rgba(240, 240, 248, 0.35);
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --violet: #a855f7;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Titlebar ────────────────────────────────── */
+    .titlebar {
+      -webkit-app-region: drag;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.3);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+
+    /* ── Main Container ──────────────────────────── */
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 40px 28px;
+      overflow-y: auto;
+    }
+
+    /* ── Header ──────────────────────────────────── */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .header-icon svg { width: 30px; height: 30px; fill: white; }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .header h1 span {
+      background: linear-gradient(135deg, var(--accent-light), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* ── Steps Timeline ──────────────────────────── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+
+    .step.active {
+      background: var(--bg-card);
+      border-color: var(--border-active);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.06);
+    }
+
+    .step.completed {
+      background: var(--green-dim);
+      border-color: rgba(34, 197, 94, 0.2);
+    }
+
+    .step.error {
+      background: var(--red-dim);
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .step-indicator {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .step.pending .step-indicator {
+      background: rgba(255,255,255,0.05);
+      color: var(--text-dim);
+      border: 1.5px solid rgba(255,255,255,0.1);
+    }
+
+    .step.active .step-indicator {
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      color: white;
+      border: none;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+      animation: indicatorPulse 2s ease-in-out infinite;
+    }
+
+    .step.completed .step-indicator {
+      background: var(--green);
+      color: white;
+      border: none;
+    }
+
+    .step.error .step-indicator {
+      background: var(--red);
+      color: white;
+      border: none;
+    }
+
+    @keyframes indicatorPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(99, 102, 241, 0.4); }
+      50% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.7); }
+    }
+
+    .step-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .step.pending .step-title { color: var(--text-dim); }
+    .step.completed .step-title { color: var(--green); }
+    .step.error .step-title { color: var(--red); }
+
+    .step-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .step.pending .step-subtitle { color: var(--text-dim); }
+
+    /* ── Progress Bar inside steps ─────────────── */
+    .step-progress {
+      margin-top: 8px;
+      display: none;
+    }
+
+    .step.active .step-progress { display: block; }
+
+    .step-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .step-progress-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, var(--accent), var(--violet));
+      width: 0%;
+      transition: width 0.4s ease-out;
+    }
+
+    .step-progress-text {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Model Cards ─────────────────────────────── */
+    .model-cards {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .model-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .model-card.downloading {
+      border-color: var(--border-active);
+      background: rgba(99, 102, 241, 0.08);
+      color: var(--accent-light);
+    }
+
+    .model-card.completed {
+      border-color: rgba(34, 197, 94, 0.3);
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .model-card.pending { color: var(--text-dim); }
+
+    .model-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .model-card.downloading .model-dot {
+      background: var(--accent-light);
+      animation: dotPulse 1s ease-in-out infinite;
+    }
+
+    .model-card.completed .model-dot { background: var(--green); }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Bottom Status ────────────────────────────── */
+    .bottom-status {
+      padding: 16px 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .bottom-status-text {
+      color: var(--text-secondary);
+    }
+
+    .bottom-status-text.error {
+      color: var(--red);
+    }
+
+    .retry-btn {
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      color: white;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      -webkit-app-region: no-drag;
+    }
+
+    .retry-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .retry-btn.visible { display: block; }
+
+    .skip-btn {
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      transition: all 0.2s;
+      -webkit-app-region: no-drag;
+    }
+
+    .skip-btn:hover {
+      border-color: rgba(255,255,255,0.2);
+      color: var(--text-secondary);
+    }
+
+    .skip-btn.visible { display: block; }
+
+    /* ── Spinner SVG ──────────────────────────────── */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Checkmark SVG ───────────────────────────── */
+    .check-svg { width: 16px; height: 16px; }
+    .error-svg { width: 16px; height: 16px; }
+
+    /* ── Scrollbar ────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="titlebar">FIRST LAUNCH SETUP</div>
+
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </div>
+      <h1>Auto<span>Mind</span> AI Setup</h1>
+      <p>Configuring AI engines for first-time use</p>
+    </div>
+
+    <div class="steps">
+      <!-- Step 1: Detect Ollama -->
+      <div class="step pending" id="step-detect">
+        <div class="step-indicator">1</div>
+        <div class="step-content">
+          <div class="step-title">Detect Ollama</div>
+          <div class="step-subtitle" id="step-detect-sub">Waiting...</div>
+          <div class="step-progress">
+            <div class="step-progress-track"><div class="step-progress-fill" id="step-detect-bar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Install Ollama -->
+      <div class="step pending" id="step-install">
+        <div class="step-indicator">2</div>
+        <div class="step-content">
+          <div class="step-title">Install Ollama</div>
+          <div class="step-subtitle" id="step-install-sub">Waiting...</div>
+          <div class="step-progress">
+            <div class="step-progress-track"><div class="step-progress-fill" id="step-install-bar"></div></div>
+            <div class="step-progress-text" id="step-install-progress"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Start Service -->
+      <div class="step pending" id="step-service">
+        <div class="step-indicator">3</div>
+        <div class="step-content">
+          <div class="step-title">Start Ollama Service</div>
+          <div class="step-subtitle" id="step-service-sub">Waiting...</div>
+          <div class="step-progress">
+            <div class="step-progress-track"><div class="step-progress-fill" id="step-service-bar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Download Models -->
+      <div class="step pending" id="step-models">
+        <div class="step-indicator">4</div>
+        <div class="step-content">
+          <div class="step-title">Download AI Models</div>
+          <div class="step-subtitle" id="step-models-sub">Waiting...</div>
+          <div class="step-progress">
+            <div class="step-progress-track"><div class="step-progress-fill" id="step-models-bar"></div></div>
+            <div class="step-progress-text" id="step-models-progress"></div>
+          </div>
+          <div class="model-cards" id="model-cards">
+            <div class="model-card pending" id="model-llama3">
+              <div class="model-dot"></div>llama3
+            </div>
+            <div class="model-card pending" id="model-mistral">
+              <div class="model-dot"></div>mistral
+            </div>
+            <div class="model-card pending" id="model-qwen">
+              <div class="model-dot"></div>qwen2.5-coder:7b
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Verify -->
+      <div class="step pending" id="step-verify">
+        <div class="step-indicator">5</div>
+        <div class="step-content">
+          <div class="step-title">Verify & Launch</div>
+          <div class="step-subtitle" id="step-verify-sub">Waiting...</div>
+          <div class="step-progress">
+            <div class="step-progress-track"><div class="step-progress-fill" id="step-verify-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-status">
+    <div class="bottom-status-text" id="bottom-text">Initializing setup...</div>
+    <div style="display:flex; gap:8px;">
+      <button class="skip-btn" id="skip-btn" onclick="window.electronAPI.skipSetup()">Skip for Now</button>
+      <button class="retry-btn" id="retry-btn" onclick="window.electronAPI.retrySetup()">Retry</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Step mapping ──────────────────────────────────
+    const stepMap = {
+      detect:  { el: 'step-detect',  sub: 'step-detect-sub',  bar: 'step-detect-bar',  progress: null },
+      install: { el: 'step-install', sub: 'step-install-sub', bar: 'step-install-bar', progress: 'step-install-progress' },
+      service: { el: 'step-service', sub: 'step-service-sub', bar: 'step-service-bar', progress: null },
+      models:  { el: 'step-models',  sub: 'step-models-sub',  bar: 'step-models-bar',  progress: 'step-models-progress' },
+      verify:  { el: 'step-verify',  sub: 'step-verify-sub',  bar: 'step-verify-bar',  progress: null },
+    };
+
+    // Model card ID mapping
+    const modelCardMap = {
+      'llama3': 'model-llama3',
+      'mistral': 'model-mistral',
+      'qwen2.5-coder:7b': 'model-qwen',
+    };
+
+    // Track which step had "install skipped" (Ollama already found)
+    let ollamaWasFound = false;
+
+    function setStepState(stepKey, state) {
+      const s = stepMap[stepKey];
+      if (!s) return;
+      const el = document.getElementById(s.el);
+      el.className = 'step ' + state;
+    }
+
+    function setStepSubtitle(stepKey, text) {
+      const s = stepMap[stepKey];
+      if (!s) return;
+      document.getElementById(s.sub).textContent = text;
+    }
+
+    function setStepProgress(stepKey, percent) {
+      const s = stepMap[stepKey];
+      if (!s) return;
+      const bar = document.getElementById(s.bar);
+      if (bar) bar.style.width = percent + '%';
+    }
+
+    function setStepProgressText(stepKey, text) {
+      const s = stepMap[stepKey];
+      if (!s || !s.progress) return;
+      document.getElementById(s.progress).textContent = text;
+    }
+
+    function setModelCardState(modelName, state) {
+      const id = modelCardMap[modelName];
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (el) el.className = 'model-card ' + state;
+    }
+
+    function showRetry() {
+      document.getElementById('retry-btn').classList.add('visible');
+      document.getElementById('skip-btn').classList.add('visible');
+    }
+
+    function hideRetry() {
+      document.getElementById('retry-btn').classList.remove('visible');
+      document.getElementById('skip-btn').classList.remove('visible');
+    }
+
+    function setBottomText(text, isError = false) {
+      const el = document.getElementById('bottom-text');
+      el.textContent = text;
+      el.className = 'bottom-status-text' + (isError ? ' error' : '');
+    }
+
+    // ── Listen for progress from Electron main ──────
+    if (window.electronAPI) {
+      window.electronAPI.onSetupProgress((data) => {
+        hideRetry();
+
+        const { step, stage, message, percent, model, modelIndex, totalModels, error } = data;
+
+        // Update bottom text
+        setBottomText(message || '');
+
+        switch (step) {
+          case 'detect':
+            setStepState('detect', 'active');
+            setStepSubtitle('detect', message);
+            setStepProgress('detect', percent || 0);
+            if (stage === 'found') {
+              ollamaWasFound = true;
+              setStepState('detect', 'completed');
+              setStepSubtitle('detect', message);
+              // Mark install as skipped
+              setStepState('install', 'completed');
+              setStepSubtitle('install', 'Already installed');
+            }
+            break;
+
+          case 'install':
+            if (!ollamaWasFound) {
+              setStepState('detect', 'completed');
+              setStepSubtitle('detect', 'Ollama not found');
+            }
+            setStepState('install', 'active');
+            setStepSubtitle('install', message);
+            setStepProgress('install', percent || 0);
+            if (stage === 'downloading') {
+              setStepProgressText('install', `${percent}%`);
+            }
+            if (stage === 'installed') {
+              setStepState('install', 'completed');
+            }
+            break;
+
+          case 'service':
+            setStepState('service', 'active');
+            setStepSubtitle('service', message);
+            setStepProgress('service', percent || 0);
+            if (stage === 'running') {
+              setStepState('service', 'completed');
+            }
+            break;
+
+          case 'models':
+            setStepState('models', 'active');
+            setStepSubtitle('models', message);
+
+            if (stage === 'pulling' || stage === 'retrying') {
+              // Update model cards
+              if (model) {
+                // Mark previous models as completed
+                const allModels = ['llama3', 'mistral', 'qwen2.5-coder:7b'];
+                for (const m of allModels) {
+                  if (m === model) {
+                    setModelCardState(m, 'downloading');
+                  }
+                }
+
+                setStepProgress('models', percent || 0);
+                if (modelIndex && totalModels) {
+                  setStepProgressText('models', `Model ${modelIndex}/${totalModels} — ${percent || 0}%`);
+                }
+              }
+            }
+
+            if (stage === 'complete') {
+              setStepState('models', 'completed');
+              // Mark all models as completed
+              for (const m of Object.keys(modelCardMap)) {
+                setModelCardState(m, 'completed');
+              }
+            }
+            break;
+
+          case 'verify':
+            setStepState('verify', 'active');
+            setStepSubtitle('verify', message);
+            setStepProgress('verify', percent || 0);
+            if (stage === 'complete') {
+              setStepState('verify', 'completed');
+              setBottomText('Setup complete! Launching AutoMind...');
+            }
+            break;
+
+          case 'error':
+            setBottomText(message, true);
+            showRetry();
+            // Find the active step and mark it as error
+            for (const key of Object.keys(stepMap)) {
+              const el = document.getElementById(stepMap[key].el);
+              if (el.classList.contains('active')) {
+                setStepState(key, 'error');
+                setStepSubtitle(key, message);
+              }
+            }
+            break;
+        }
+      });
+
+      // Also handle marking model as complete when pull finishes
+      window.electronAPI.onModelPullComplete((modelName) => {
+        setModelCardState(modelName, 'completed');
+      });
+    }
+  </script>
+</body>
+</html>

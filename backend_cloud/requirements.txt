@@ -1,0 +1,17 @@
+fastapi==0.111.0
+uvicorn==0.30.1
+pydantic==2.8.2
+websockets==12.0
+pypdf==4.2.0
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt
+sqlalchemy
+pandas
+numpy
+scipy
+openpyxl
+xlrd
+requests
+langchain_ollama
+langgraph
